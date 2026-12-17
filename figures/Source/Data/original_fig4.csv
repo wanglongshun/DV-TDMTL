@@ -1,0 +1,9 @@
+dataset,variant,delta,low,high
+GDSC2,Squared Frobenius penalties,0.01716,0.01513,0.01918
+GDSC2,Without auxiliary branch and fusion,0.00481,0.00299,0.00663
+GDSC2,Without final residual correction,0.0106,0.0082,0.01299
+GDSC2,Expression-only fusion,0.01687,0.01401,0.01987
+CTRPv2,Squared Frobenius penalties,0.01582,0.01344,0.01812
+CTRPv2,Without auxiliary branch and fusion,0.00555,0.00294,0.00816
+CTRPv2,Without final residual correction,0.00365,0.00252,0.00478
+CTRPv2,Expression-only fusion,0.0058,0.00446,0.00714
