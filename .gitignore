@@ -17,5 +17,14 @@ __pycache__/
 /portable/examples/
 /analysis/
 /data/
+/runs/
+*.npz
+**/weights/
+**/dependencies.csv
+**/gene_expression.csv
+**/cv_split_*.csv
+**/predictions.csv
+**/targets.json
+**/union_genes.json
 /figures/Figures/
 score_demo.json

@@ -45,20 +45,28 @@ def encode(values, weights, prefix):
     return torch.from_numpy(((coordinates.numpy()-center)/sd).astype(np.float32,copy=False))
 
 class Model:
-    def __init__(self, dataset, fold):
+    def __init__(self, dataset, fold, assets=HERE):
         if dataset not in ("GDSC2", "CTRPv2") or fold not in range(7):
             raise ValueError("Choose GDSC2 or CTRPv2 and an evaluation fold from 0 to 6")
         self.ds=dataset
         self.fold=fold
         stem=f"{dataset}_fold_{fold}"
-        registry=read_json(HERE/"registry.json")
+        registry=read_json(assets/"registry.json")
         for name in (f"{stem}.npz",f"{stem}.json",f"{dataset}_inputs.json"):
-            if sha(HERE/"weights"/name)!=registry[name]:
+            if sha(assets/"weights"/name)!=registry[name]:
                 raise ValueError(f"Asset checksum mismatch for {name}")
-        self.meta=read_json(HERE/"weights"/f"{stem}.json")
-        self.input=read_json(HERE/"weights"/f"{dataset}_inputs.json")
-        with np.load(HERE/"weights"/f"{stem}.npz",allow_pickle=False) as f:
+        self.meta=read_json(assets/"weights"/f"{stem}.json")
+        self.input=read_json(assets/"weights"/f"{dataset}_inputs.json")
+        with np.load(assets/"weights"/f"{stem}.npz",allow_pickle=False) as f:
             self.weights={k:f[k] for k in f.files}
+
+    @classmethod
+    def from_fit(cls, dataset, fold, inputs, meta, weights):
+        """In-memory model used during nested cross-fitting."""
+        model = cls.__new__(cls)
+        model.ds, model.fold = dataset, fold
+        model.input, model.meta, model.weights = inputs, meta, weights
+        return model
 
     def prepare(self, data):
         if data.columns.has_duplicates:
@@ -83,8 +91,8 @@ class Model:
         return Expression(values,cells.index,expected)
 
     def predict(self, keys, expression, dependency, stage="full"):
-        if stage not in ("primary", "expression", "full"):
-            raise ValueError("Prediction stage must be primary, expression or full")
+        if stage not in ("primary", "expression", "direct", "full"):
+            raise ValueError("Unknown prediction stage")
         keys=keys[KEY].copy().reset_index(drop=True)
         if keys.empty or keys.isna().any().any() or keys.duplicated().any():
             raise ValueError("Expected nonempty, unique, nonmissing query pairs")
@@ -144,6 +152,8 @@ class Model:
         correction=scale*torch.where(torch.from_numpy(available),
                                     torch.from_numpy(z)*(torch.from_numpy(beta)/scale),torch.zeros_like(scale))
         direct=(base+correction).numpy().astype(float)
+        if stage == "direct":
+            return keys.assign(prediction=direct, dataset=self.ds, model_fold=self.fold)
         state=dict(m["target_feature_state"],mean=w["target_mean"],scale=w["target_scale"])
         feats=target_features.Features(expression,mapping,dependencies).load(state).transform(keys)
         design,_=target_features.preprocess(feats,True,{k:w[f"head_preprocess_{k}"] for k in ("fill","mean","scale")})
@@ -161,7 +171,8 @@ def main():
     args.add_argument("--fold",required=True,type=int,choices=range(7))
     args.add_argument("--keys",required=True,type=Path)
     args.add_argument("--expression",required=True,type=Path)
-    args.add_argument("--stage",choices=("full","expression","primary"),default="full")
+    args.add_argument("--stage",choices=("full","direct","expression","primary"),default="full")
+    args.add_argument("--assets",type=Path,default=HERE,help="Directory containing registry.json and weights/")
     dep=args.add_mutually_exclusive_group(required=True)
     dep.add_argument("--dependencies",type=Path)
     dep.add_argument("--missing-dependencies",action="store_true")
@@ -169,7 +180,7 @@ def main():
     options=args.parse_args()
     torch.set_num_threads(3)
     torch.set_num_interop_threads(1)
-    model=Model(options.dataset,options.fold)
+    model=Model(options.dataset,options.fold,options.assets)
     keys=input_csv(options.keys,columns=KEY,string_columns=KEY)
     expression=model.prepare(input_csv(options.expression))
     if options.dependencies:
