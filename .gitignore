@@ -28,3 +28,26 @@ __pycache__/
 **/union_genes.json
 /figures/Figures/
 score_demo.json
+# Local screening outputs, office drafts and machine-specific files
+**/per_cell.csv
+**/ranks.csv
+**/lco_fold_cells.json
+**/drug_target_mapping.csv
+**/drug_target_curation.csv
+**/*_paper_common_predictions.csv
+.DS_Store
+Thumbs.db
+
+# Keep local study inputs and fitted outputs outside Git.
+**/Model.csv
+**/CRISPRGeneEffect.csv
+**/cell_line_names.csv
+**/GDSC2.csv
+**/CTRPv2.csv
+**/*_queries.csv
+**/*.gmt
+**/panel.csv
+**/screening.csv
+!portable/scoring_examples/screening.csv
+**/fit.json
+*.bundle

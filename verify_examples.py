@@ -1,4 +1,4 @@
-"""Check the synthetic scoring fixture and the statistical replay."""
+"""Check the synthetic scoring fixture, screening metrics and statistical replay."""
 import json
 import math
 from pathlib import Path
@@ -40,4 +40,5 @@ if __name__ == '__main__':
         ref = portable / 'scoring_examples' / 'expected.json'
         compare(json.loads(out.read_text(encoding='utf-8')), json.loads(ref.read_text(encoding='utf-8')))
         print('Scoring example passed', flush=True)
+    run(portable, 'check_screening.py')
     run(root, 'statistics/replay.py')

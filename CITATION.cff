@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying DV-TDMTL manuscript and identify the software revision used."
+type: software
+title: "DV-TDMTL — Dual-view low-rank multitask learning for drug response prediction in unseen cancer cell lines"
+authors:
+  - family-names: "Su"
+    given-names: "Lingtao"
+  - family-names: "Wang"
+    given-names: "Longshun"
+  - family-names: "Cui"
+    given-names: "Zhenyu"
+  - family-names: "Cui"
+    given-names: "Xuefeng"
+repository-code: "https://github.com/wanglongshun/DV-TDMTL"
+keywords:
+  - drug response prediction
+  - multitask learning
+  - cancer cell lines
+  - gene expression
+  - CRISPR dependency

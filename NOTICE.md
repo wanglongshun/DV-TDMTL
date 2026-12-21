@@ -1,3 +1,5 @@
-# Distribution status
+# Distribution and rights
 
-This is a review copy for the study team. The authors have not selected a public software license for this package. Confirm code ownership and permissions for the included derived statistics and figure tables before making this repository public. The original datasets and model weights are excluded.
+This private repository is for review by the DV-TDMTL study team and authorized collaborators. The respective rights holders retain their rights. No open-source license or permission for redistribution is granted with this copy. Please obtain permission from the rights holders before sharing code or derived materials outside the authorized group.
+
+The source datasets and annotations remain subject to the terms of their providers. This repository contains synthetic examples, analytical code, anonymous group summaries and plotting tables. It excludes original datasets, individual study predictions, study-specific partitions, curated target mappings and trained models. See [Data and reproducibility](REPRODUCIBILITY.md) for the scope of the included materials.

@@ -2,6 +2,8 @@
 
 These scripts fit the final model for one leave-cell-line-out fold at a time. The same code supports GDSC2 and CTRPv2. Keep the two studies separate.
 
+For a standalone example that generates artificial source files and keeps the trained model, start with the [end-to-end demo](README.md#end-to-end-demo). Study input requirements and reproduction limits are summarized in [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
+
 ## Offline check
 
 Run from the repository root with Python 3.13. The example generates all inputs in a temporary directory and uses the CPU.
@@ -61,7 +63,7 @@ Each fit writes `fit.json`, `predictions.csv`, a local checksum registry and a `
 
 ## Verification scope
 
-The standalone code was checked with Python 3.13.11, NumPy 2.3.5, pandas 2.3.3, scikit-learn 1.8.0 and PyTorch 2.9.1. The checks below used local study assets. Only the synthetic tests can be run with this repository alone.
+The standalone code was checked with Python 3.13.11, NumPy 2.3.5, pandas 2.3.3, scikit-learn 1.8.0 and PyTorch 2.9.1. The checks below used local study assets. The synthetic tests and summary-based statistical replay run with this repository alone.
 
 | Check | GDSC2 | CTRPv2 |
 | --- | --- | --- |

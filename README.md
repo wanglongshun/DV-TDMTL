@@ -1,41 +1,62 @@
 # DV-TDMTL
 
-Research code for **Dual-view low-rank multitask learning for drug response prediction in unseen cancer cell lines**.
+[Run the demo](#end-to-end-demo) · [Training](TRAINING.md) · [Screening](SCREENING.md) · [Reproducibility](REPRODUCIBILITY.md) · [Citation](CITATION.cff)
 
-The study estimates responses to known drugs in unseen cell lines. GDSC2 and CTRPv2 were fitted separately. The evaluation uses seven outer folds split by cell line.
+**Dual-view low-rank multitask learning for drug response prediction in unseen cancer cell lines**
 
-## Run the checks
+DV-TDMTL predicts responses to **known drugs** in previously unseen cancer cell lines. Two low-rank expression predictors are combined using out-of-fold estimates. Target expression and optional measured CRISPR gene dependency refine the prediction. The outcome is the natural logarithm of CurveCurator-fitted IC50 in micromolar units.
 
-From the repository root, in a fresh Python 3.13 environment, run the following commands.
+GDSC2 and CTRPv2 were fitted separately in seven cell-line holdout folds. Drug-centered screening ranks compounds by relative sensitivity within each cell line. It does not estimate clinical benefit or establish absolute potency.
+
+## Quick start
+
+From the repository root, use a fresh Python 3.13 environment. The following checks run on CPU with no external datasets, model downloads or network access after package installation.
 
 ```sh
 python -m pip install -r portable/requirements-scoring.txt
 python verify_examples.py
 ```
 
-This runs a synthetic scoring example and a paired bootstrap replay. A successful run prints `Scoring example passed` and a final `PASS` line. Neither step needs model weights, GPU access or raw response data.
+This checks the synthetic scoring fixture, the [screening metrics](SCREENING.md) and a [paired statistical replay](statistics/README.md) using group summaries. Expect the scoring check, four screening tests and a final PASS for 45 estimates and intervals plus one additional contrast.
 
-## Train the final model
-
-The [training guide](TRAINING.md) covers data preparation, nested fitting, model export and verification on both datasets. Run the offline CPU example with the following commands.
+For a separate end-to-end synthetic training and prediction check, run the following commands.
 
 ```sh
 python -m pip install -r portable/requirements-training.txt
 python portable/check_training.py
 ```
 
-## What the code covers
+Both synthetic datasets should reproduce 44 predictions after reloading the trained model. This also tests missing dependency inputs, exclusion of query responses and separation of cell lines.
 
-| Location | Purpose | Inputs |
-| --- | --- | --- |
-| [Preprocessing](portable/prepare.py) | Harmonized response panels, gene union and dependency mapping | Source tables, GMT, curated targets and cell partitions |
-| [Training](portable/train.py) | Fit and export the final DV-TDMTL model for one outer fold | Prepared tables or the synthetic test |
-| [Scoring](portable/score_predictions.py) | Pooled RMSE, normalized R², MacroDrugPCC and interaction diagnostics | Synthetic example included |
-| [Statistical replay](statistics/README.md) | 45 common-panel estimates and intervals plus the CTRPv2 V2 versus V4 contrast | Group-level sums and reference estimates included |
-| [Figures](figures/Source) | Main figures 2–5 and supplementary figures S2–S3 | Summary tables included |
-| [Inference](portable/predict.py) | CPU prediction from a fitted evaluation fold | Local training output or separate model assets |
+## End-to-end demo
 
-## Regenerate plots
+Run a small CPU example from simulated source files through fold preparation, model fitting, model reload and drug ranking. No study data or pretrained weights are required.
+
+```sh
+python -m pip install -r portable/requirements-training.txt
+python portable/demo.py --output runs/demo
+```
+
+The example predicts 25 known drugs in each of 12 held-out synthetic cell lines and checks all 300 predictions after reloading. Inspect `scores.json`, `screening.csv` and `ranks.csv` in the output directory. Use a new directory for each run. For the alternative expression scale, add `--dataset CTRPv2`. The dataset argument selects the input transformation for simulated data.
+
+## Study workflow
+
+| Task | Entry point | Inputs |
+|---|---|---|
+| Prepare data and fit a fold | [Training guide](TRAINING.md) | Source data, target mapping and cell partitions |
+| Predict from an exported model | [predict.py](portable/predict.py) | Model assets, cell and drug keys, expression and optional dependency |
+| Evaluate prediction errors | [score_predictions.py](portable/score_predictions.py) | Matched panel, labels, predictions and training drug means |
+| Rank drugs and calculate precision and recall | [Screening guide](SCREENING.md) | Matched predictions and observations for each dataset |
+| Replay paired intervals | [replay.py](statistics/replay.py) | Included anonymous group summaries |
+| Regenerate main figures 2–5 and supplementary figures S2–S3 | [Plotting scripts](figures/Source) | Included summary tables |
+
+## Data and model access
+
+The study used [DrEval](https://doi.org/10.5281/zenodo.12633909) for harmonized GDSC2 and CTRPv2, [DepMap Public 24Q4](https://doi.org/10.25452/figshare.plus.27993248.v1) and MSigDB v6.1 canonical pathways. See [input specifications and verification limits](TRAINING.md) before using these sources. GDSC2 expects RMA log2 expression and CTRPv2 expects linear TPM. Exact correspondence between the local inputs and upstream DrEval versions remains under review.
+
+This repository excludes source data, study cell partitions, curated target mappings, individual study records, baseline training pipelines and the fourteen fitted models with preprocessing assets. These are separate research materials. The included [registry](portable/registry.json) contains checksums, not weights. Use `--assets` with the directory exported by a new training run. Full reproduction of the original panels requires the separate inputs.
+
+## Figures
 
 ```sh
 python -m pip install -r requirements.txt
@@ -44,16 +65,8 @@ python figures/Source/plot_FigS2.py
 python figures/Source/plot_FigS3.py
 ```
 
-Output goes to `figures/Figures/`. The reference plots used Arial on Windows. Figure 1 and Figure S1 are outside these scripts.
+Plots are written to `figures/Figures/`. Reference plots used Arial on Windows. Figures 1 and S1 are outside these scripts.
 
-## Inference and data access
+## Citation and distribution
 
-The inference interface requires PyTorch. Install `portable/requirements-inference.txt` in a compatible environment and run `python portable/predict.py --help`. For each dataset and fold, the program checks the files in `portable/weights/` against `portable/registry.json`. The registry contains checksums only. For a newly trained model, pass its output directory with `--assets` to use its own registry and weights. GDSC2 expects RMA log2 expression and CTRPv2 expects linear TPM.
-
-The repository excludes fitted weights, fitted preprocessing assets, source datasets, individual evaluation records, the study-specific cell partitions and target mapping, and baseline-generation code. Replaying the study models or fitting the original panels requires separate assets. See the [verification scope](TRAINING.md#verification-scope) for the checks completed so far.
-
-The study uses GDSC2 and CTRPv2 harmonized through [DrEval](https://doi.org/10.5281/zenodo.12633909) and [DepMap Public 24Q4](https://doi.org/10.25452/figshare.plus.27993248.v1). Source-specific terms apply. The precise match between upstream releases and local snapshots remains under review.
-
-## Attribution
-
-Please cite the accompanying manuscript when reporting results based on this work. See [NOTICE.md](NOTICE.md) for the current distribution status.
+To reference this software, use [CITATION.cff](CITATION.cff) and record the Git commit used. This is a private research copy. All rights are reserved. See [NOTICE.md](NOTICE.md).
