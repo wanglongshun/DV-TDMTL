@@ -69,4 +69,4 @@ Plots are written to `figures/Figures/`. Reference plots used Arial on Windows. 
 
 ## Citation and distribution
 
-To reference this software, use [CITATION.cff](CITATION.cff) and record the Git commit used. This is a private research copy. All rights are reserved. See [NOTICE.md](NOTICE.md).
+To reference this software, use [CITATION.cff](CITATION.cff) and record the Git commit used. This repository provides the code and supporting materials for inspection and reproducibility. All rights are reserved. See [NOTICE.md](NOTICE.md).
